@@ -1,0 +1,246 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Spinner?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<!--
+    Файл: src/main/resources/fxml/MainView.fxml
+    Контроллер: com.example.brokervisualizer.controller.MainController
+    Стили: src/main/resources/css/style.css
+
+    Главное окно программы-визуализатора брокеров сообщений.
+    Окно использует стандартную рамку Windows (кнопки свернуть / развернуть / закрыть - системные).
+
+    Нумерация соответствует схеме интерфейса:
+    1 - шапка, 5 - скорость, 6 - старт, 7 - стоп, 8 - сброс, 9 - рабочая область,
+    10 - производитель, 11 - брокер, 12 - потребитель,
+    13 - настройки, 14 - статистика, 15 - журнал событий.
+
+    РАЗМЕРЫ И МАСШТАБИРОВАНИЕ
+    - Окно открывается по умолчанию в минимальном комфортном размере: 890x550 (prefWidth / prefHeight).
+      Чтобы запретить уменьшать окно мышью ниже этого порога, в Main.java после stage.show() достаточно:
+        stage.setMinWidth(stage.getWidth());
+        stage.setMinHeight(stage.getHeight());
+    - При разворачивании окна на весь экран все области (рабочая область, ряд настроек/статистики,
+      журнал событий) пропорционально растут по ширине и высоте, но никогда не сжимаются меньше
+      размера своего содержимого.
+-->
+<BorderPane fx:id="rootPane"
+            xmlns="http://javafx.com/javafx/21"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.example.brokervisualizer.controller.MainController"
+            stylesheets="@../css/style.css"
+            prefWidth="700" prefHeight="500"
+            style="-fx-font-size: 12px; -fx-background-color: #1b1d1e;">
+
+    <!-- ===================== 1. ШАПКА ===================== -->
+    <top>
+        <HBox fx:id="titleBar"
+              styleClass="title-bar"
+              alignment="CENTER_LEFT"
+              style="-fx-spacing: 1em; -fx-padding: 0.7em 1.25em 0.7em 1.25em; -fx-background-color: #25282a; -fx-border-color: #4a4d50; -fx-border-width: 0 0 1 0;">
+
+            <!-- 6. Кнопка старта (неактивна во время работы симуляции) -->
+            <Button fx:id="startButton"
+                    styleClass="control-button"
+                    text="▶"
+                    onAction="#onStart"
+                    minWidth="-Infinity" minHeight="-Infinity"
+                    style="-fx-font-size: 1.45em; -fx-text-fill: #4caf50; -fx-padding: 0; -fx-pref-width: 2.3em; -fx-pref-height: 1.9em; -fx-background-color: #2f3335; -fx-border-color: #6b6f72; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;">
+                <tooltip>
+                    <Tooltip text="Старт"/>
+                </tooltip>
+            </Button>
+
+            <!-- 7. Кнопка остановки (неактивна во время простоя симуляции) -->
+            <Button fx:id="stopButton"
+                    styleClass="control-button"
+                    text="❚❚"
+                    onAction="#onStop"
+                    minWidth="-Infinity" minHeight="-Infinity"
+                    style="-fx-font-size: 1.45em; -fx-text-fill: #e57373; -fx-padding: 0; -fx-pref-width: 2.3em; -fx-pref-height: 1.9em; -fx-background-color: #2f3335; -fx-border-color: #6b6f72; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;">
+                <tooltip>
+                    <Tooltip text="Остановить"/>
+                </tooltip>
+            </Button>
+
+            <!-- 8. Кнопка сброса (останавливает симуляцию и возвращает значения к исходным) -->
+            <Button fx:id="resetButton"
+                    styleClass="control-button"
+                    text="↺"
+                    onAction="#onReset"
+                    minWidth="-Infinity" minHeight="-Infinity"
+                    style="-fx-font-size: 1.45em; -fx-text-fill: #e0e0e0; -fx-padding: 0; -fx-pref-width: 2.3em; -fx-pref-height: 1.9em; -fx-background-color: #2f3335; -fx-border-color: #6b6f72; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;">
+                <tooltip>
+                    <Tooltip text="Сбросить"/>
+                </tooltip>
+            </Button>
+
+            <!-- 5. Кнопка изменения скорости -->
+            <Button fx:id="speedButton"
+                    styleClass="control-button"
+                    text="Скорость: 1x"
+                    onAction="#onSpeedChange"
+                    minWidth="-Infinity" minHeight="-Infinity"
+                    style="-fx-font-size: 1.35em; -fx-text-fill: white; -fx-padding: 0; -fx-pref-width: 8.5em; -fx-pref-height: 2em; -fx-background-color: #2f3335; -fx-border-color: #6b6f72; -fx-background-radius: 0; -fx-border-radius: 0; -fx-cursor: hand;">
+                <tooltip>
+                    <Tooltip text="Изменить скорость симуляции"/>
+                </tooltip>
+            </Button>
+        </HBox>
+    </top>
+
+    <!--
+        Центральная сетка: 1 столбец, 3 строки.
+        Все три строки растут при разворачивании окна (vgrow="ALWAYS"), но ни одна
+        не сжимается меньше своего содержимого.
+    -->
+    <center>
+        <GridPane fx:id="contentGrid"
+                  style="-fx-padding: 1em 1.25em 1.1em 1.25em; -fx-vgap: 0.9em; -fx-background-color: #1b1d1e;">
+            <columnConstraints>
+                <ColumnConstraints hgrow="ALWAYS" fillWidth="true"/>
+            </columnConstraints>
+            <rowConstraints>
+                <RowConstraints vgrow="ALWAYS" minHeight="145" prefHeight="215"/>
+                <RowConstraints vgrow="ALWAYS" minHeight="-Infinity" maxHeight="180"/>
+                <RowConstraints vgrow="ALWAYS" minHeight="95" prefHeight="115" maxHeight="280"/>
+            </rowConstraints>
+
+            <!-- ===================== 9. РАБОЧАЯ ОБЛАСТЬ ===================== -->
+            <Pane fx:id="canvasContainer"
+                  styleClass="work-area"
+                  minWidth="0"
+                  GridPane.columnIndex="0" GridPane.rowIndex="0"
+                  style="-fx-background-color: #1b1d1e; -fx-border-color: #4a4d50; -fx-border-width: 1;"/>
+
+            <!-- Ряд: настройки + статистика (равная ширина 50/50 за счёт одинакового prefWidth) -->
+            <HBox fx:id="settingsStatsRow"
+                  GridPane.columnIndex="0" GridPane.rowIndex="1"
+                  style="-fx-spacing: 1.25em;">
+
+                <!-- 13. Панель настроек (SettingsController / SimulationConfig) -->
+                <VBox fx:id="settingsPanel"
+                      styleClass="panel"
+                      HBox.hgrow="ALWAYS"
+                      prefWidth="420" maxWidth="Infinity"
+                      style="-fx-spacing: 0.4em; -fx-padding: 0.5em 1em 0.75em 1em; -fx-background-color: #25282a; -fx-border-color: #8a8e91; -fx-border-width: 0.15em; -fx-background-radius: 1.1em; -fx-border-radius: 1.1em;">
+                    <Label text="Настройки" textFill="WHITE" alignment="CENTER" maxWidth="Infinity"
+                           minWidth="-Infinity" minHeight="-Infinity"
+                           style="-fx-font-size: 1.45em;"/>
+                    <GridPane VBox.vgrow="ALWAYS" style="-fx-hgap: 0.65em; -fx-vgap: 0.45em;">
+                        <columnConstraints>
+                            <ColumnConstraints hgrow="NEVER" minWidth="-Infinity"/>
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="-Infinity"/>
+                            <ColumnConstraints hgrow="NEVER" minWidth="-Infinity"/>
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="-Infinity"/>
+                        </columnConstraints>
+                        <rowConstraints>
+                            <RowConstraints vgrow="ALWAYS" minHeight="-Infinity" valignment="CENTER"/>
+                            <RowConstraints vgrow="ALWAYS" minHeight="-Infinity" valignment="CENTER"/>
+                        </rowConstraints>
+
+                        <Label text="Схема брокера:" textFill="#c8cacc" minWidth="-Infinity"
+                               GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <ComboBox fx:id="schemeComboBox" maxWidth="Infinity" minWidth="-Infinity"
+                                  style="-fx-pref-width: 6.5em;"
+                                  GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="Ёмкость очереди:" textFill="#c8cacc" minWidth="-Infinity"
+                               GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <Spinner fx:id="queueCapacitySpinner" min="1" max="100" initialValue="10" editable="true"
+                                 maxWidth="Infinity" minWidth="-Infinity"
+                                 style="-fx-pref-width: 5.5em;"
+                                 GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                        <Label text="Производителей:" textFill="#c8cacc" minWidth="-Infinity"
+                               GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <Spinner fx:id="producerCountSpinner" min="1" max="5" initialValue="1" editable="true"
+                                 maxWidth="Infinity" minWidth="-Infinity"
+                                 style="-fx-pref-width: 6.5em;"
+                                 GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Потребителей:" textFill="#c8cacc" minWidth="-Infinity"
+                               GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <Spinner fx:id="consumerCountSpinner" min="1" max="5" initialValue="1" editable="true"
+                                 maxWidth="Infinity" minWidth="-Infinity"
+                                 style="-fx-pref-width: 5.5em;"
+                                 GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                    </GridPane>
+                </VBox>
+
+                <!-- 14. Панель статистики (StatisticsController / SimulationStatistics) -->
+                <VBox fx:id="statsPanel"
+                      styleClass="panel"
+                      HBox.hgrow="ALWAYS"
+                      prefWidth="420" maxWidth="Infinity"
+                      style="-fx-spacing: 0.4em; -fx-padding: 0.5em 1em 0.75em 1em; -fx-background-color: #25282a; -fx-border-color: #8a8e91; -fx-border-width: 0.15em; -fx-background-radius: 1.1em; -fx-border-radius: 1.1em;">
+                    <Label text="Статистика" textFill="WHITE" alignment="CENTER" maxWidth="Infinity"
+                           minWidth="-Infinity" minHeight="-Infinity"
+                           style="-fx-font-size: 1.45em;"/>
+                    <GridPane VBox.vgrow="ALWAYS" style="-fx-hgap: 0.8em; -fx-vgap: 0.45em;">
+                        <columnConstraints>
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="-Infinity"/>
+                            <ColumnConstraints hgrow="NEVER" minWidth="-Infinity" halignment="RIGHT"/>
+                            <ColumnConstraints hgrow="ALWAYS" minWidth="-Infinity"/>
+                            <ColumnConstraints hgrow="NEVER" minWidth="-Infinity" halignment="RIGHT"/>
+                        </columnConstraints>
+                        <rowConstraints>
+                            <RowConstraints vgrow="ALWAYS" minHeight="-Infinity" valignment="CENTER"/>
+                            <RowConstraints vgrow="ALWAYS" minHeight="-Infinity" valignment="CENTER"/>
+                        </rowConstraints>
+
+                        <Label text="Отправлено:" textFill="#c8cacc" minWidth="-Infinity"
+                               GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                        <Label fx:id="sentCountLabel" text="0" textFill="WHITE" minWidth="-Infinity"
+                               style="-fx-font-size: 1.2em; -fx-min-width: 2em; -fx-alignment: center-right;"
+                               GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+
+                        <Label text="Доставлено:" textFill="#c8cacc" minWidth="-Infinity"
+                               GridPane.columnIndex="2" GridPane.rowIndex="0"/>
+                        <Label fx:id="deliveredCountLabel" text="0" textFill="WHITE" minWidth="-Infinity"
+                               style="-fx-font-size: 1.2em; -fx-min-width: 2em; -fx-alignment: center-right;"
+                               GridPane.columnIndex="3" GridPane.rowIndex="0"/>
+
+                        <Label text="В очереди:" textFill="#c8cacc" minWidth="-Infinity"
+                               GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                        <Label fx:id="queuedCountLabel" text="0" textFill="WHITE" minWidth="-Infinity"
+                               style="-fx-font-size: 1.2em; -fx-min-width: 2em; -fx-alignment: center-right;"
+                               GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+
+                        <Label text="Потеряно:" textFill="#c8cacc" minWidth="-Infinity"
+                               GridPane.columnIndex="2" GridPane.rowIndex="1"/>
+                        <Label fx:id="lostCountLabel" text="0" textFill="WHITE" minWidth="-Infinity"
+                               style="-fx-font-size: 1.2em; -fx-min-width: 2em; -fx-alignment: center-right;"
+                               GridPane.columnIndex="3" GridPane.rowIndex="1"/>
+                    </GridPane>
+                </VBox>
+            </HBox>
+
+            <!-- 15. Панель журнала событий (EventLogger / SimulationEvent) -->
+            <VBox fx:id="logPanel"
+                  styleClass="panel"
+                  minWidth="0"
+                  GridPane.columnIndex="0" GridPane.rowIndex="2"
+                  style="-fx-spacing: 0.35em; -fx-padding: 0.5em 1em 0.8em 1em; -fx-background-color: #25282a; -fx-border-color: #8a8e91; -fx-border-width: 0.15em; -fx-background-radius: 1.1em; -fx-border-radius: 1.1em;">
+                <Label text="Журнал событий" textFill="WHITE" alignment="CENTER" maxWidth="Infinity"
+                       minHeight="-Infinity"
+                       style="-fx-font-size: 1.45em;"/>
+                <ListView fx:id="logListView" VBox.vgrow="ALWAYS" minHeight="0" minWidth="0"
+                          style="-fx-control-inner-background: #1b1d1e; -fx-background-color: #1b1d1e; -fx-text-fill: #d3d5d6;"/>
+            </VBox>
+        </GridPane>
+    </center>
+</BorderPane>
