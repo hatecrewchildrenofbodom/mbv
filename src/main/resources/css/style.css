@@ -1,0 +1,144 @@
+/*
+ * Файл: src/main/resources/css/style.css
+ *
+ * Единое оформление элементов главного окна. Базовые размеры, отступы и цвета
+ * панелей заданы инлайново в MainView.fxml; здесь собраны поведенческие и
+ * декоративные стили: реакции кнопок на наведение/нажатие/блокировку,
+ * оформление строк журнала и полос прокрутки.
+ *
+ * Изменение этого файла позволяет корректировать внешний вид приложения
+ * без правки Java-классов.
+ */
+
+/* ---- Кнопки управления в шапке ---------------------------------------- */
+
+.control-button {
+    -fx-opacity: 1;
+}
+
+.control-button:hover {
+    -fx-background-color: #3a3e41;
+    -fx-border-color: #8a8e91;
+}
+
+.control-button:pressed {
+    -fx-background-color: #2a2d2f;
+}
+
+.control-button:disabled {
+    -fx-opacity: 0.35;
+    -fx-cursor: default;
+}
+
+/* ---- Панели ------------------------------------------------------------ */
+
+.panel {
+    /* лёгкая тень для отделения панелей от фона */
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 6, 0.2, 0, 2);
+}
+
+/* ---- Журнал событий ---------------------------------------------------- */
+
+/* моноширинный шрифт выравнивает колонки форматированных строк журнала */
+.list-view .list-cell {
+    -fx-font-family: "Consolas", "Courier New", monospace;
+    -fx-font-size: 11px;
+    -fx-text-fill: #d3d5d6;
+    -fx-padding: 1 6 1 6;
+    -fx-background-color: transparent;
+}
+
+.list-view .list-cell:filled:hover {
+    -fx-background-color: #2a2d2f;
+}
+
+.list-view .list-cell:filled:selected {
+    -fx-background-color: #33414c;
+    -fx-text-fill: white;
+}
+
+.list-view {
+    -fx-background-insets: 0;
+    -fx-border-color: #3a3d40;
+    -fx-border-width: 1;
+}
+
+/* ---- Полосы прокрутки --------------------------------------------------- */
+
+.scroll-bar {
+    -fx-background-color: #232527;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #4a4d50;
+    -fx-background-radius: 4;
+}
+
+.scroll-bar .thumb:hover {
+    -fx-background-color: #5a5e61;
+}
+
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent;
+    -fx-padding: 2;
+}
+
+/* ---- Элементы настроек: список режимов и спиннеры ----------------------- */
+/* Единый стиль: тёмная заливка, рамка, светлый читаемый текст */
+
+.combo-box, .spinner {
+    -fx-background-color: #1f2223;
+    -fx-border-color: #4a4d50;
+    -fx-border-radius: 3;
+    -fx-background-radius: 3;
+    -fx-color: #e8eaec;
+}
+
+.spinner:disabled, .combo-box:disabled {
+    -fx-opacity: 0.55;
+}
+
+/* замыкающая ячейка выпадающего списка — светлый текст на тёмном фоне */
+.combo-box .list-cell {
+    -fx-text-fill: #e8eaec;
+    -fx-background-color: transparent;
+}
+
+/* стрелка раскрытия списка — светлая, для контраста */
+.combo-box .arrow {
+    -fx-background-color: #c8cacc;
+}
+
+/* выпадающий список режимов */
+.combo-box-popup .list-view {
+    -fx-background-color: #232527;
+    -fx-border-color: #4a4d50;
+}
+
+.combo-box-popup .list-cell {
+    -fx-text-fill: #e8eaec;
+    -fx-background-color: transparent;
+}
+
+.combo-box-popup .list-cell:hover:filled {
+    -fx-background-color: #33414c;
+    -fx-text-fill: white;
+}
+
+.combo-box-popup .list-cell:filled:selected {
+    -fx-background-color: #2d4a68;
+    -fx-text-fill: white;
+}
+
+/* поле ввода внутри спиннера — светлый текст, прозрачный фон поверх заливки */
+.spinner .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e8eaec;
+    -fx-prompt-text-fill: #6d7174;
+}
+
+/* стрелки спиннера — светлые */
+.spinner .increment-arrow, .spinner .decrement-arrow {
+    -fx-background-color: #c8cacc;
+}

@@ -1,7 +1,11 @@
-﻿package com.example.brokervisualizer;
+package com.example.brokervisualizer;
 
 /**
- * Hello world!
+ * Вспомогательный класс-заглушка из стартового шаблона Maven-проекта.
+ *
+ * Настоящая точка входа приложения — {@link Main}; сюда обращений нет.
+ * Класс оставлен на месте, поскольку структура проекта должна оставаться
+ * неизменной.
  */
 public final class App {
     private App() {
