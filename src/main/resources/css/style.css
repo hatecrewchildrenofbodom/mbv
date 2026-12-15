@@ -139,6 +139,30 @@
 }
 
 /* стрелки спиннера — светлые */
-.spinner .increment-arrow, .spinner .decrement-arrow {
+
+/* Кнопки изменения значения спиннера */
+.spinner .increment-arrow-button,
+.spinner .decrement-arrow-button {
+    -fx-background-color: #1f2223;
+    -fx-background-insets: 0;
+    -fx-border-color: transparent;
+    -fx-padding: 0.25em 0.45em;
+}
+
+/* Стрелки спиннера */
+.spinner .increment-arrow,
+.spinner .decrement-arrow {
     -fx-background-color: #c8cacc;
+}
+
+/* Наведение на кнопки */
+.spinner .increment-arrow-button:hover,
+.spinner .decrement-arrow-button:hover {
+    -fx-background-color: #3a3e41;
+}
+
+/* Нажатие на кнопки */
+.spinner .increment-arrow-button:pressed,
+.spinner .decrement-arrow-button:pressed {
+    -fx-background-color: #2a2d2f;
 }
